@@ -89,6 +89,19 @@ describe('skill behaviour', () => {
     });
   }
 
+  test('plays a title found in the resolved author bibliography', async () => {
+    const req = intent('PlayBookIntent', { title: 'dune', author: 'frank herbert' }, {}, true);
+    req.request.intent.slots.author.resolutions = {
+      resolutionsPerAuthority: [{
+        status: { code: 'ER_SUCCESS_MATCH' },
+        values: [{ value: { name: 'Frank Herbert', id: `http://127.0.0.1:${srv.port}/test/frank-herbert` } }],
+      }],
+    };
+    const response = await invoke(loadSkill(), req);
+    assert.ok(playDirective(response));
+    assert.match(response.response.outputSpeech.ssml, /dune/i);
+  });
+
   test('device Play button needs a loaded stream when no state can be recovered', async () => {
     const playDirective = (res) =>
       ((res && res.response && res.response.directives) || []).find((d) => d.type === 'AudioPlayer.Play');

@@ -718,7 +718,7 @@ const PlayBookIntentHandler = {
         ?? null
       if (authorUrl) {
         const authorData = getEntityData(authorUrl, accessToken, "en-US")
-        if (authorData) {
+        if (authorData?.["entertainment:authorOf"]?.length) {
           // attempt to match the amazon book title from the rawTitle
           const key = {
             name: 'title',
@@ -729,14 +729,12 @@ const PlayBookIntentHandler = {
             searchKey: rawTitle,
             key: key,
             threshold: 0.6,
-            arrayOrBest: 'array',
             scoreThreshold: 0.4
           }
 
-          let matchedTitles = fuzzyMatch(options)
-          const matchedTitle = matchedTitles?.[0].item ?? null
+          const matchedTitle = fuzzyMatch(options)
           if (matchedTitle) {
-            const matchedTitleString = matchedTitle.item.name[0]["@value"]
+            const matchedTitleString = matchedTitle.name[0]["@value"]
             console.log("Found title '" + matchedTitleString + "' that correlates to author '" + amazonAuthor + "'")
             amazonTitle = bookTitle = matchedTitleString
           }

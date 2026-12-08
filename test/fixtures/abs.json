@@ -1,4 +1,11 @@
 {
+  "GET /test/frank-herbert": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/ld+json"
+    },
+    "body": "{\"entertainment:authorOf\": [{\"name\": [{\"@value\": \"Dune\"}]}]}"
+  },
   "GET /api/me/items-in-progress": {
     "status": 200,
     "headers": {
