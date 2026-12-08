@@ -1,0 +1,7 @@
+**
+!lambda/
+!lambda/index.js
+!lambda/server.js
+!lambda/lib/
+!lambda/lib/**
+!lambda/package*.json
