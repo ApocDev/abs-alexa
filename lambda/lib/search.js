@@ -4,7 +4,7 @@
 
 const Fuse = require('fuse.js');
 const request = require('sync-request'); // getEntityData calls Amazon, not ABS
-const { getAllLibraries, getAllAudiobooks, searchFor } = require('./abs-client');
+const { getBookLibraryIds, hasAudioTracks, getAllAudiobooks, searchFor } = require('./abs-client');
 const { timers } = require('./timers');
 
 function getEntityData(entityUrl, accessToken, locale) {
@@ -80,31 +80,15 @@ function fuzzyStringMatch(string1, string2, includeScore = true, threshold = 0.6
 }
 
 function searchBookWithAbsAPI(bookTitle) {
-  const allLibraries = getAllLibraries();
-
-  // Filter libraries to only include those with mediaType 'book'
-  const bookLibraries = allLibraries.filter(library => library.mediaType === 'book');
-
-  // Further filter libraries to include only those with audiobooksOnly settings
-  const audiobooksOnlyLibraries = bookLibraries.filter(library => library.settings.audiobooksOnly);
-
-  const bookLibraryIDs = audiobooksOnlyLibraries.map(library => library.id);
-
-  let results = [];
-  // Iterate over each library ID and perform the search
-  // maybe I could do this asynchronously?
-  bookLibraryIDs.forEach(function (libraryID, i) {
-    // Perform a search for the given book title in the current library
-    results[i] = searchFor(bookTitle, libraryID);
-  });
-
-  return results;
+  return getBookLibraryIds().map(id => searchFor(bookTitle, id));
 }
 
 function firstBookFromAbsSearch(searchResults) {
-  return searchResults
-    .filter(result => result && Array.isArray(result.book))
-    .reduce((match, result) => match || result.book[0], null)
+  for (const result of searchResults) {
+    const match = result?.book?.find(book => hasAudioTracks(book.libraryItem));
+    if (match) return match;
+  }
+  return null;
 }
 
 function amazonCrossmatch(titleResolutions, authorResolutions, accessToken) {

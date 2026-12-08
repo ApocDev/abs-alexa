@@ -213,29 +213,19 @@ function getAllLibraries() {
   }
 }
 
+function getBookLibraryIds() {
+  return getAllLibraries().filter(library => library.mediaType === 'book').map(library => library.id);
+}
+
+function hasAudioTracks(item) {
+  return (item?.media?.numTracks ?? item?.media?.tracks?.length ?? item?.media?.audioFiles?.length ?? 0) > 0;
+}
+
 function getAllAudiobooks() {
-  const allLibraries = getAllLibraries()
-  const bookLibraries = allLibraries.filter(library => library.mediaType === 'book');
-  const audiobooksOnlyLibraries = bookLibraries.filter(library => library.settings.audiobooksOnly);
-  const bookLibraryIDs = audiobooksOnlyLibraries.map(library => library.id);
-  const allLibraryItems = [];
-
-
-  // Loop through each library and get the items
-  for (let i = 0; i < bookLibraryIDs.length; i++) {
-    const libraryID = bookLibraryIDs[i];
-    const options =
-    {
-      libraryID: libraryID,
-      sort: 'media.metadata.title',
-      minified: 1
-      // limit = 500
-    }
-    const items = getLibraryItems(options);
-    Array.prototype.push.apply(allLibraryItems, items.results);
-  }
-
-  return allLibraryItems;
+  return getBookLibraryIds().flatMap(libraryID => {
+    const page = getLibraryItems({ libraryID, sort: 'media.metadata.title', minified: 1 });
+    return page.results.filter(hasAudioTracks);
+  });
 }
 
 function getLibraryItems(options = {}) {
@@ -329,5 +319,5 @@ function searchFor(query, libraryID) {
 
 module.exports = { getRecentLibraryItems, getLastPlayedLibraryItem, getItemById, startUserPlaySession,
   getExistingUserPlaySession, updateMediaProgress, updateUserPlaySession,
-  closeUserPlaySession, getCoverUrl, getLibraryFilterData, getAllLibraries,
+  closeUserPlaySession, getCoverUrl, getLibraryFilterData, getAllLibraries, getBookLibraryIds, hasAudioTracks,
   getAllAudiobooks, getLibraryItems, getAuthor, buildLibrarySearchUrl, searchFor };

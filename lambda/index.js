@@ -9,7 +9,7 @@ const { getEntityData, fuzzyMatch, fuzzyStringMatch, searchBookWithAbsAPI, amazo
   searchByTitleOnly } = require('./lib/search');
 const { getRecentLibraryItems, getLastPlayedLibraryItem, getItemById, startUserPlaySession, getExistingUserPlaySession,
   updateMediaProgress, updateUserPlaySession, closeUserPlaySession, getCoverUrl,
-  getLibraryFilterData, getAllLibraries, getAllAudiobooks, getLibraryItems, getAuthor,
+  getLibraryFilterData, getBookLibraryIds, hasAudioTracks, getAllAudiobooks, getLibraryItems, getAuthor,
   searchFor } = require('./lib/abs-client');
 const { createPlaybackToken, createPlaybackInstanceToken,
   parsePlaybackToken } = require('./lib/playback-token');
@@ -797,44 +797,41 @@ const PlayBookIntentHandler = {
       if (bookTitle && author) { // if I'm given both author and book
 
         // START BY SEARCHING FOR THE AUTHOR FIRST, THEN MATCHING TITLES TO THAT AUTHOR
-        const allLibraries = getAllLibraries()
-        const bookLibraries = allLibraries.filter(library => library.mediaType === 'book');
-        const audiobooksOnlyLibraries = bookLibraries.filter(library => library.settings.audiobooksOnly);
-        const bookLibraryIDs = audiobooksOnlyLibraries.map(library => library.id);
-
-        const filterdata = getLibraryFilterData(bookLibraryIDs[0]) // find all authors in library
-
-        // fuzzy match author
-        const options = {
-          searchData: filterdata.authors,
-          searchKey: author,
-          key: 'name',
-          threshold: 0.6, // fuzziness
-          arrayOrBest: 'array',
-          scoreThreshold: 0.6  // score cut off
-        }
-        const absMatchedAuthors = fuzzyMatch(options)
-        absMatchedAuthor = absMatchedAuthors?.[0].item // take best match
-
-        if (absMatchedAuthor) {
-          console.log("Matched author: " + absMatchedAuthor.name + " in ABS library!")
-
-          const authorResult = getAuthor(absMatchedAuthor.id)
-          const libraryItems = authorResult.libraryItems
-
-          // fuzzy match title
-          const optionsTitle = {
-            searchData: libraryItems,
-            searchKey: bookTitle, // or rawTitle?
-            key: 'media.metadata.title',
+        for (const libraryId of getBookLibraryIds()) {
+          const filterdata = getLibraryFilterData(libraryId);
+          // fuzzy match author
+          const options = {
+            searchData: filterdata.authors,
+            searchKey: author,
+            key: 'name',
             threshold: 0.6, // fuzziness
             arrayOrBest: 'array',
             scoreThreshold: 0.6  // score cut off
           }
-          const absMatchedTitles = fuzzyMatch(optionsTitle)
-          const absMatchedTitle = absMatchedTitles?.[0].item // take best match
+          const absMatchedAuthors = fuzzyMatch(options)
+          absMatchedAuthor = absMatchedAuthors?.[0].item // take best match
 
-          libraryItem = absMatchedTitle || null;
+          if (absMatchedAuthor) {
+            console.log("Matched author: " + absMatchedAuthor.name + " in ABS library!")
+
+            const authorResult = getAuthor(absMatchedAuthor.id)
+            const libraryItems = authorResult.libraryItems.filter(hasAudioTracks)
+
+            // fuzzy match title
+            const optionsTitle = {
+              searchData: libraryItems,
+              searchKey: bookTitle, // or rawTitle?
+              key: 'media.metadata.title',
+              threshold: 0.6, // fuzziness
+              arrayOrBest: 'array',
+              scoreThreshold: 0.6  // score cut off
+            }
+            const absMatchedTitles = fuzzyMatch(optionsTitle)
+            const absMatchedTitle = absMatchedTitles?.[0].item // take best match
+
+            libraryItem = absMatchedTitle || null;
+            if (libraryItem) break;
+          }
         }
         if (!absMatchedAuthor || !libraryItem) {
           // IF CAN'T FIND AUTHOR (or still haven't found a book), TRY AND SEARCH BY BOOK TITLE ALONE

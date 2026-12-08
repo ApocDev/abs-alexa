@@ -19,10 +19,10 @@ const { firstBookFromAbsSearch } = require('../lambda/lib/search');
 const { buildLibrarySearchUrl } = require('../lambda/lib/abs-client');
 
 describe('Audiobookshelf search', () => {
-  test('uses a match from a later library when the first has none', () => {
-    const wanted = { libraryItem: { id: 'book-in-second-library' } };
+  test('uses a match from a later library when the first has only an ebook', () => {
+    const wanted = { libraryItem: { id: 'book-in-second-library', media: { numTracks: 1 } } };
     const result = firstBookFromAbsSearch([
-      { book: [] },
+      { book: [{ libraryItem: { media: { numTracks: 0 } } }] },
       { book: [wanted] },
     ]);
 
