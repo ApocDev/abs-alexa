@@ -38,10 +38,8 @@
         "en-US": {
           "description": "Play audiobooks from a self-hosted Audiobookshelf server on your Echo devices.\n\nSay \"play\" to pick up your most recent audiobook exactly where you stopped, or ask for a specific title or author and the skill will find it in your library.\n\nFeatures:\n- Resume your last audiobook, or start one by title and author\n- Skip forward and back by chapter\n- Seek by time, for example \"go back two minutes\"\n- Listening progress is written back to your Audiobookshelf server, so it stays in sync with the Audiobookshelf apps and the web player\n- Finds books even when the title is not spoken exactly, using a fuzzy search across your library\n\nRequirements: this skill talks to your own Audiobookshelf server. You need a publicly reachable Audiobookshelf instance and an API key for it, both of which you supply when you deploy the skill. No audiobooks or accounts are provided by the skill itself.",
           "examplePhrases": [
-            "Play",
-            "Play last audiobook",
-            "Play The Fellowship of the Ring by J.R.R. Tolkien",
-            "Skip forward 30 seconds"
+            "Alexa, ask Story Lantern for help",
+            "Alexa, ask Story Lantern what are my recent books"
           ],
           "keywords": [
             "audiobook",
